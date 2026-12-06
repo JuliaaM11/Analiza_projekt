@@ -15,6 +15,7 @@ knitr::opts_chunk$set(cache = TRUE)
 dane <- read.csv("apartments_rent_pl_2024_06.csv")
 library(tidyverse)
 library(naniar)
+library(ggplot2)
 ```
 
 # 1. Wprowadzenie
@@ -24,6 +25,75 @@ library(naniar)
 
 
 # 2. Porządkowanie i czyszczenie danych
+
+# Liczba braków w każdej kolumnie
+colSums(is.na(dane))
+
+# Procent braków w każdej kolumnie
+colMeans(is.na(dane)) * 100
+
+# Wizualizacja braków
+vis_miss(dane)
+
+# Liczba zduplikowanych wierszy
+sum(duplicated(dane))
+
+# Liczba powtórzonych ID
+sum(duplicated(dane$id))
+
+# Statystyki opisowe
+summary(dane)
+
+# Wykres pudełkowy ceny
+boxplot(dane$price,
+        main = "Wartości odstające - cena",
+        ylab = "Cena")
+
+# Wykres pudełkowy powierzchni
+boxplot(dane$squareMeters,
+        main = "Wartości odstające - powierzchnia",
+        ylab = "Metry kwadratowe")
+
+# Wykres pudełkowy liczby pokoi
+boxplot(dane$rooms,
+        main = "Wartości odstające - liczba pokoi",
+        ylab = "Liczba pokoi")
+        
+# Powierzchnia
+sum(dane$squareMeters <= 0)
+
+# Liczba pokoi
+sum(dane$rooms <= 0)
+
+# Cena
+sum(dane$price <= 0)
+
+# Rok budowy
+sum(dane$buildYear < 1800 |
+    dane$buildYear > 2026, na.rm = TRUE)
+
+# Piętro wyższe niż liczba pięter budynku
+sum(dane$floor > dane$floorCount, na.rm = TRUE)
+
+dane$city <- as.factor(dane$city)
+dane$type <- as.factor(dane$type)
+dane$buildingMaterial <- as.factor(dane$buildingMaterial)
+dane$condition <- as.factor(dane$condition)
+dane$hasParkingSpace <- as.factor(dane$hasParkingSpace)
+dane$hasBalcony <- as.factor(dane$hasBalcony)
+dane$hasElevator <- as.factor(dane$hasElevator)
+dane$hasSecurity <- as.factor(dane$hasSecurity)
+dane$hasStorageRoom <- as.factor(dane$hasStorageRoom)
+
+# Kontrola końcowa
+dim(dane)
+str(dane)
+colSums(is.na(dane))
+
+# Zapis oczyszczonych danych
+write.csv(dane,
+          "apartments_clean.csv",
+          row.names = FALSE)
 
 ```{r}
 vis_miss(dane)
@@ -59,4 +129,4 @@ gg_miss_span(dane,
 
 
 
-Sprawdź, czy nie masz brudnych danych. 
+Sprawdź, czy nie masz brudnych danych. Czy są błędy
