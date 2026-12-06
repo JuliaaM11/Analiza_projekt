@@ -318,7 +318,9 @@ ggplot(dane, aes(x = hasElevator, y = centreDistance, fill = hasElevator)) +
   theme(legend.position = "none")
 ```
 ```{r}
-ggplot(dane, aes(x = centreDistance, fill = hasElevator)) +
+dane %>% 
+  filter(hasElevator %in% c("yes", "no")) %>% 
+ggplot(aes(x = centreDistance, fill = hasElevator)) +
   geom_density(kernel = "gaussian", alpha = 0.5) +
   labs(
     title = "Odległość od centrum a obecność windy",
@@ -329,5 +331,68 @@ ggplot(dane, aes(x = centreDistance, fill = hasElevator)) +
   theme_minimal()
 ```
 
+```{r}
+dane$condition <- ifelse(dane$condition == "", "standard", "premium")
+dane$buildingMaterial <- ifelse(dane$buildingMaterial == "", "other", dane$buildingMaterial)
+```
+```{r}
+library(dplyr)
+
+dane <- dane %>%
+  rename(
+    id = id,
+    miasto = city,
+    typ_budynku = type,
+    powierzchnia = squareMeters,
+    pokoje = rooms,
+    pietro = floor,
+    liczba_pieter = floorCount,
+    rok_budowy = buildYear,
+    szerokosc_geo = latitude,
+    dlugosc_geo = longitude,
+    odl_centrum = centreDistance,
+    liczba_punktow_poi = poiCount,
+    odl_szkola = schoolDistance,
+    odl_przychodnia = clinicDistance,
+    odl_poczta = postOfficeDistance,
+    odl_przedszkole = kindergartenDistance,
+    odl_restauracja = restaurantDistance,
+    odl_uczelnia = collegeDistance,
+    odl_apteka = pharmacyDistance,
+    forma_wlasnosci = ownership,
+    material_budynku = buildingMaterial,
+    stan_mieszkania = condition,
+    miejsce_parkingowe = hasParkingSpace,
+    balkon = hasBalcony,
+    winda = hasElevator,
+    ochrona = hasSecurity,
+    komorka_lokatorska = hasStorageRoom,
+    cena = price,
+    pietro_brak = floor_brak,
+    liczba_pieter_brak = floorCount_brak,
+    rok_budowy_brak = buildYear_brak,
+    odl_przychodnia_brak = clinicDistance_brak,
+    odl_poczta_brak = postOfficeDistance_brak,
+    odl_przedszkole_brak = kindergartenDistance_brak,
+    odl_restauracja_brak = restaurantDistance_brak,
+    odl_uczelnia_brak = collegeDistance_brak,
+    odl_apteka_brak = pharmacyDistance_brak
+  )
+```
+```{r}
+dane$miejsce_parkingowe <- ifelse(dane$miejsce_parkingowe == "yes", "tak", "nie")
+dane$balkon             <- ifelse(dane$balkon == "yes", "tak", "nie")
+dane$winda              <- ifelse(dane$winda == "yes", "tak", "nie")
+dane$ochrona            <- ifelse(dane$ochrona == "yes", "tak", "nie")
+dane$komorka_lokatorska <- ifelse(dane$komorka_lokatorska == "yes", "tak", "nie")
+dane$typ_budynku <- ifelse(dane$typ_budynku == "blockOfFlats", "blok",
+                    ifelse(dane$typ_budynku == "apartmentBuilding", "apartamentowiec",
+                    ifelse(dane$typ_budynku == "tenement", "kamienica", "inny")))
+dane$material_budynku <- ifelse(dane$material_budynku == "brick", "cegła",
+                         ifelse(dane$material_budynku == "concreteSlab", "wielka płyta", "inny"))
+dane$stan_mieszkania <- ifelse(dane$stan_mieszkania == "premium", "premium",
+                        ifelse(dane$stan_mieszkania == "low", "do remontu", "standard"))
+dane$forma_wlasnosci <- ifelse(dane$forma_wlasnosci == "condominium", "własnościowe", "inna")
+```
 
 Sprawdź, czy nie masz brudnych danych. Czy są błędy
