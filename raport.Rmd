@@ -293,8 +293,41 @@ gg_miss_span(dane,
 
 ## 2.2 Spójność danych 
 
--
 
+```{r}
+ggplot(dane, aes(x = price)) +
+  geom_area(stat = "bin", bins = 30, fill = "#FFC0CB", color = "black") +
+  labs(
+    title = "Rozkład cen mieszkań",
+    x = "Cena (PLN)",
+    y = "Liczba mieszkań"
+  ) +
+  theme_bw()
+```
+
+```{r}
+ggplot(dane, aes(x = hasElevator, y = centreDistance, fill = hasElevator)) +
+  geom_violin(scale = "area", alpha = 0.75, color = "#800000") +
+  geom_boxplot(width = 0.12, fill = "white", outlier.shape = NA) +
+  labs(
+    title = "Odległość mieszkań od centrum w zależności od obecności windy",
+    x = "Czy w budynku jest winda?",
+    y = "Odległość od centrum (km)"
+  ) +
+  theme_minimal() +
+  theme(legend.position = "none")
+```
+```{r}
+ggplot(dane, aes(x = centreDistance, fill = hasElevator)) +
+  geom_density(kernel = "gaussian", alpha = 0.5) +
+  labs(
+    title = "Odległość od centrum a obecność windy",
+    x = "Odległość od centrum (km)",
+    y = "Gęstość",
+    fill = "Winda"
+  ) +
+  theme_minimal()
+```
 
 
 Sprawdź, czy nie masz brudnych danych. Czy są błędy
