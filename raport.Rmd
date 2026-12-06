@@ -12,7 +12,9 @@ output:
 ```{r setup, include=FALSE}
 ## Global options
 knitr::opts_chunk$set(cache = TRUE)
-dane <- read.csv("apartments_rent_pl_2024_06.csv")
+dane <- read.csv("apartments_clean.csv")
+install.packages("dplyr") 
+library(dplyr)
 library(tidyverse)
 library(naniar)
 library(ggplot2)
@@ -95,7 +97,172 @@ colSums(is.na(dane))
 write.csv(dane,
           "apartments_clean.csv",
           row.names = FALSE)
+          
+          
+# Zmienne liczbowe zawierające braki
+zmienne_num <- c(
+  "floor",
+  "floorCount",
+  "buildYear",
+  "clinicDistance",
+  "postOfficeDistance",
+  "kindergartenDistance",
+  "restaurantDistance",
+  "collegeDistance",
+  "pharmacyDistance"
+)
 
+# Utworzenie zmiennych informujących o brakach
+for (zm in zmienne_num) {
+  dane[[paste0(zm, "_brak")]] <- as.integer(is.na(dane[[zm]]))
+}
+
+# Uzupełnienie braków medianą
+for (zm in zmienne_num) {
+  mediana <- median(dane[[zm]], na.rm = TRUE)
+  dane[[zm]][is.na(dane[[zm]])] <- mediana
+}
+
+# Zmienne jakościowe zawierające braki
+zmienne_jak <- c(
+  "type",
+  "buildingMaterial",
+  "condition",
+  "hasElevator"
+)
+
+# Uzupełnienie braków kategorią "Nie podano"
+for (zm in zmienne_jak) {
+  dane[[zm]] <- as.character(dane[[zm]])
+  dane[[zm]][is.na(dane[[zm]])] <- "Nie podano"
+  dane[[zm]] <- as.factor(dane[[zm]])
+}
+
+# Liczba braków w każdej kolumnie
+colSums(is.na(dane))
+
+# Łączna liczba braków
+sum(is.na(dane))
+
+# Procent braków
+round(colMeans(is.na(dane)) * 100, 2)
+
+write.csv(
+  dane,
+  "apartments_clean.csv",
+  row.names = FALSE
+)
+
+# Liczba obserwacji i zmiennych
+dim(dane)
+
+# Typy zmiennych
+str(dane)
+
+# Braki danych
+sum(is.na(dane))
+
+# Duplikaty
+sum(duplicated(dane))
+sum(is.na(dane))
+
+par(mfrow = c(2, 2))
+
+boxplot(dane$price,
+        main = "Cena wynajmu",
+        col = "lightblue")
+
+boxplot(dane$squareMeters,
+        main = "Powierzchnia",
+        col = "lightgreen")
+
+boxplot(dane$centreDistance,
+        main = "Odległość od centrum",
+        col = "lightpink")
+
+boxplot(dane$rooms,
+        main = "Liczba pokoi",
+        col = "lightyellow")
+
+par(mfrow = c(1, 1))
+
+# Funkcja wykrywająca wartości odstające
+wykryj_outliery <- function(x) {
+  Q1 <- quantile(x, 0.25)
+  Q3 <- quantile(x, 0.75)
+  IQR <- Q3 - Q1
+
+  dolna <- Q1 - 1.5 * IQR
+  gorna <- Q3 + 1.5 * IQR
+
+  sum(x < dolna | x > gorna)
+}
+wykryj_outliery(dane$price)
+wykryj_outliery(dane$squareMeters)
+wykryj_outliery(dane$centreDistance)
+wykryj_outliery(dane$rooms)
+
+analiza_iqr <- function(x) {
+  Q1 <- quantile(x, 0.25, na.rm = TRUE)
+  Q3 <- quantile(x, 0.75, na.rm = TRUE)
+  rozstep <- IQR(x, na.rm = TRUE)
+
+  dolna <- Q1 - 1.5 * rozstep
+  gorna <- Q3 + 1.5 * rozstep
+
+  cat("\nGranica dolna:", dolna,
+      "\nGranica górna:", gorna,
+      "\nLiczba wartości odstających:",
+      sum(x < dolna | x > gorna, na.rm = TRUE), "\n")
+}
+
+# Analiza poszczególnych zmiennych
+analiza_iqr(dane$price)
+analiza_iqr(dane$squareMeters)
+analiza_iqr(dane$centreDistance)
+analiza_iqr(dane$rooms)
+
+summary(dane$price)
+summary(dane$squareMeters)
+summary(dane$centreDistance)
+summary(dane$rooms)
+
+# 10 najdroższych mieszkań
+najdrozsze <- dane %>%
+  arrange(desc(price)) %>%
+  select(city, price, squareMeters, rooms,
+         centreDistance) %>%
+  head(10)
+
+print(najdrozsze)
+
+
+# 10 największych mieszkań
+najwieksze <- dane %>%
+  arrange(desc(squareMeters)) %>%
+  select(city, price, squareMeters, rooms,
+         centreDistance) %>%
+  head(10)
+
+print(najwieksze)
+najwieksze <- dane %>%
+  arrange(desc(squareMeters)) %>%
+  select(city, price, squareMeters, rooms,
+         centreDistance) %>%
+  head(10)
+
+print(najwieksze)
+
+# Zapis pliku w bieżącym katalogu
+write.csv(
+  dane,
+  file = "apartments_clean.csv",
+  row.names = FALSE,
+  na = ""
+)
+
+# Sprawdzenie, czy plik został zapisany
+file.exists("apartments_clean.csv")
 ```{r}
 vis_miss(dane)
 ```
